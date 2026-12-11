@@ -78,12 +78,12 @@ Shader "StarDrift/EnergyPickup"
             {
                 float3 n = normalize(i.normalWS);
                 float3 view = normalize(GetWorldSpaceViewDir(i.positionWS));
-                float4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
+                float3 albedoRgb = StarDriftMapOrColor(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv), _BaseColor.rgb);
                 Light light = GetMainLight();
                 float ndotl = saturate(dot(n, light.direction));
                 float pulse = 1.0 + sin(_Time.y * _PulseSpeed) * _PulseAmount;
                 float rim = pow(1.0 - saturate(dot(n, view)), _RimPower);
-                float3 col = albedo.rgb * (0.35 + ndotl * 0.4) + _EmissionColor.rgb * pulse;
+                float3 col = albedoRgb * (0.35 + ndotl * 0.4) + _EmissionColor.rgb * pulse;
                 col += _EmissionColor.rgb * rim * 1.3;
                 col = lerp(col, float3(1, 1, 1), saturate(_FlashAmount));
                 float d = StarDriftNoise(i.uv * 8.0 + _Time.y);

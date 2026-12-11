@@ -71,10 +71,10 @@ Shader "StarDrift/HitFlash"
             {
                 float3 n = normalize(i.normalWS);
                 float3 view = normalize(GetWorldSpaceViewDir(i.positionWS));
-                float4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
+                float3 albedoRgb = StarDriftMapOrColor(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv), _BaseColor.rgb);
                 Light light = GetMainLight();
                 float ndotl = saturate(dot(n, light.direction));
-                float3 col = albedo.rgb * (SampleSH(n) + light.color * ndotl);
+                float3 col = albedoRgb * (SampleSH(n) + light.color * ndotl);
                 float rim = pow(1.0 - saturate(dot(n, view)), _RimPower);
                 col += _RimColor.rgb * rim;
                 col = lerp(col, _FlashColor.rgb, saturate(_FlashAmount));

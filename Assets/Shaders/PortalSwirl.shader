@@ -83,7 +83,7 @@ Shader "StarDrift/PortalSwirl"
                 float2 duv = suv + (n - 0.5) * 0.15;
 
                 float4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, duv);
-                float3 col = _BaseColor.rgb * lerp(1.0, tex.rgb, tex.a);
+                float3 col = StarDriftMapOrColor(float4(lerp(1.0, tex.rgb, tex.a), tex.a), _BaseColor.rgb);
                 float arms = abs(sin(spin * 3.0 + n * 6.0));
                 col += _EmissionColor.rgb * (0.35 + arms * 0.65) * (1.0 - radius);
                 float pulse = 0.75 + 0.25 * sin(_Time.y * _Pulse);

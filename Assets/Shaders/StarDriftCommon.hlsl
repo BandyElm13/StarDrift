@@ -43,6 +43,13 @@ float StarDriftFbm(float2 p)
     return v;
 }
 
+// An unassigned material texture samples as magenta in the editor. Keep the flat color.
+float3 StarDriftMapOrColor(float4 tex, float3 color)
+{
+    float missing = step(0.85, tex.r) * step(tex.g, 0.15) * step(0.85, tex.b);
+    return lerp(color * tex.rgb, color, missing);
+}
+
 float StarDriftGrid(float2 uv)
 {
     float2 w = fwidth(uv);
