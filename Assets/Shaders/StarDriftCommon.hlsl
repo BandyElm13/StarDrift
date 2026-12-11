@@ -54,8 +54,8 @@ float StarDriftGrid(float2 uv)
 {
     float2 w = fwidth(uv);
     float2 g = abs(frac(uv - 0.5) - 0.5);
-    float line = 1.0 - saturate(min(g.x / max(w.x, 1e-4), g.y / max(w.y, 1e-4)));
-    return line;
+    float gridLine = 1.0 - saturate(min(g.x / max(w.x, 1e-4), g.y / max(w.y, 1e-4)));
+    return gridLine;
 }
 
 #endif
