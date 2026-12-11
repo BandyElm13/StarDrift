@@ -75,9 +75,9 @@ public class VisualBootstrap : MonoBehaviour
         float dare = 0f;
         if (stats != null)
         {
-            float ratio = stats.maxHealth <= 0f ? 0f : stats.currentHealth / stats.maxHealth;
+            float ratio = stats.MaxHealth <= 0f ? 0f : stats.currentHealth / stats.MaxHealth;
             low = ratio <= 0f ? 0f : Mathf.InverseLerp(0.35f, 0.08f, ratio);
-            dare = stats.maxHealth <= 1.5f ? 1f : 0f;
+            dare = stats.MaxHealth <= 1.5f ? 1f : 0f;
         }
         Shader.SetGlobalFloat("_LowHealth", low);
         Shader.SetGlobalFloat("_DareDevil", dare);
