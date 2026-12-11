@@ -2,34 +2,85 @@ using UnityEngine;
 
 public class bullet : MonoBehaviour
 {
-    [SerializeField] private float lifetime = 2.5f;
-    private float playerdamage = 10f;
+    public enum Affiliation
+    {
+        Player,
+        Enemy
+    }
 
-    private float enemydamage = 25f;
-    private float live = 5f;
+    [SerializeField] float lifetime = 2.5f;
+    [SerializeField] float damage = 10f;
+    [SerializeField] Affiliation owner = Affiliation.Player;
+
+    float age;
+    bool spent;
+
+    public Affiliation Owner => owner;
+
+    public void Configure(Affiliation who, float amount, float life)
+    {
+        owner = who;
+        damage = amount;
+        if (life > 0f)
+            lifetime = life;
+    }
+
     void Update()
     {
-      Destroy(gameObject, live);
+        age += Time.deltaTime;
+        if (age >= lifetime)
+            Destroy(gameObject);
     }
-    private void OnTriggerEnter(Collider other)
+
+    void OnTriggerEnter(Collider other)
     {
-        PlayerStats player = other.gameObject.GetComponent<PlayerStats>();
-        if (other.CompareTag("Gun")) return;
+        if (spent || other == null)
+            return;
+        if (other.GetComponent<bullet>() != null)
+            return;
+        if (other.CompareTag("Gun"))
+            return;
 
-        if(other.CompareTag("Player")) {
-            if(player != null)
-            {
-                player.takeDamage(enemydamage);
-            }
-        } else if(other.CompareTag("Enemy"))
+        PlayerStats player = other.GetComponent<PlayerStats>();
+        if (player == null)
+            player = other.GetComponentInParent<PlayerStats>();
+        EnemyStats enemy = other.GetComponentInParent<EnemyStats>();
+
+        if (player != null)
         {
-            EnemyStats enemy = other.gameObject.GetComponentInParent<EnemyStats>();
-            if (enemy != null)
-            {
-                enemy.TakeDamage(playerdamage);
-            }
+            if (owner == Affiliation.Player)
+                return;
+            player.takeDamage(damage, transform.position, "Enemy fire");
+            Hit(other, true);
+            return;
         }
-        Destroy(gameObject, lifetime);
+
+        if (enemy != null)
+        {
+            if (owner == Affiliation.Enemy)
+                return;
+            enemy.TakeDamage(damage, transform.position);
+            StarDriftEvents.RaiseEnemyHit();
+            if (SaveGame.Data.damageNumbers)
+                DamageNumber.Spawn(other.bounds.center, damage);
+            Hit(other, true);
+            return;
+        }
+
+        if (other.isTrigger)
+            return;
+        Hit(other, false);
     }
 
+    void Hit(Collider other, bool flesh)
+    {
+        if (spent)
+            return;
+        spent = true;
+        Vector3 normal = (transform.position - other.bounds.center).normalized;
+        StarDriftVFX.Impact(transform.position, normal, flesh);
+        if (flesh && owner == Affiliation.Player)
+            AudioBus.Play("hit", transform.position, 0.8f, 0.45f);
+        Destroy(gameObject);
+    }
 }
