@@ -1,76 +1,95 @@
-using UnityEngine;
-using UnityEngine.UI;
 using System.Collections;
+using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class EndCredits : MonoBehaviour
 {
-    [SerializeField] private Image Scene1;
-    [SerializeField] private Image Scene2;
-    [SerializeField] private Image Scene3;
-    [SerializeField] private Image Scene4;
-    [SerializeField] private Image Scene5;
-    [SerializeField] private Image Scene6;
-    [SerializeField] private Image Scene7;
+    [SerializeField] Image Scene1;
+    [SerializeField] Image Scene2;
+    [SerializeField] Image Scene3;
+    [SerializeField] Image Scene4;
+    [SerializeField] Image Scene5;
+    [SerializeField] Image Scene6;
+    [SerializeField] Image Scene7;
+    [SerializeField] float displayDuration = 34f;
+    [SerializeField] float fadeDuration = 2f;
+    [SerializeField] AudioSource creditsMusic;
 
-    [SerializeField] private float displayDuration = 34f;
-    [SerializeField] private float fadeDuration = 2f;
-    [SerializeField] private AudioSource creditsMusic;
-
-    private Image[] scenes;
+    Image[] scenes;
+    bool skipAll;
+    TMPro.TextMeshProUGUI hint;
 
     void Start()
     {
-        Cursor.lockState = CursorLockMode.None;  // unlocks the cursor
+        Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        
-        scenes = new Image[] { Scene1, Scene2, Scene3, Scene4, Scene5, Scene6, Scene7 };
-
-        // Hide all images at the start
-        foreach (Image scene in scenes)
+        scenes = new[] { Scene1, Scene2, Scene3, Scene4, Scene5, Scene6, Scene7 };
+        for (int i = 0; i < scenes.Length; i++)
         {
-            Color c = scene.color;
+            if (scenes[i] == null)
+                continue;
+            Color c = scenes[i].color;
             c.a = 0f;
-            scene.color = c;
+            scenes[i].color = c;
         }
-
+        var canvas = StarDriftWidgets.ScreenCanvas("Skip Hint", 30);
+        hint = StarDriftWidgets.Label(canvas.transform, "Press any key to skip a card    ·    Escape returns to the menu", 22f, StarDriftWidgets.Aqua);
+        hint.rectTransform.anchorMin = new Vector2(0.15f, 0.02f);
+        hint.rectTransform.anchorMax = new Vector2(0.85f, 0.1f);
         StartCoroutine(PlayCredits());
     }
 
-    private IEnumerator PlayCredits()
+    void Update()
     {
-        foreach (Image scene in scenes)
+        if (Input.GetKeyDown(KeyCode.Escape) || StarDriftInput.PausePressed)
         {
-            // Fade in
-            yield return StartCoroutine(FadeImage(scene, 0f, 1f));
-
-            // Hold
-            yield return new WaitForSeconds(displayDuration - fadeDuration * 2);
-
-            // Fade out
-            yield return StartCoroutine(FadeImage(scene, 1f, 0f));
+            skipAll = true;
+            returnToHub();
         }
     }
 
-    private IEnumerator FadeImage(Image image, float from, float to)
+    IEnumerator PlayCredits()
+    {
+        for (int i = 0; i < scenes.Length; i++)
+        {
+            if (skipAll || scenes[i] == null)
+                yield break;
+            yield return FadeImage(scenes[i], 0f, 1f);
+            float hold = Mathf.Max(0.2f, displayDuration - fadeDuration * 2f);
+            float t = 0f;
+            while (t < hold && !skipAll)
+            {
+                if (Input.anyKeyDown && !Input.GetKeyDown(KeyCode.Escape))
+                    break;
+                t += Time.unscaledDeltaTime;
+                yield return null;
+            }
+            yield return FadeImage(scenes[i], 1f, 0f);
+        }
+        if (!skipAll)
+            returnToHub();
+    }
+
+    IEnumerator FadeImage(Image image, float from, float to)
     {
         float elapsed = 0f;
         Color c = image.color;
-
         while (elapsed < fadeDuration)
         {
-            elapsed += Time.deltaTime;
+            if (skipAll)
+                yield break;
+            elapsed += Time.unscaledDeltaTime;
             c.a = Mathf.Lerp(from, to, elapsed / fadeDuration);
             image.color = c;
             yield return null;
         }
-
         c.a = to;
         image.color = c;
     }
 
     public void returnToHub()
     {
-        SceneManager.LoadScene("StarDrift Menu");
+        SceneFade.Load("StarDrift Menu");
     }
 }

@@ -495,7 +495,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8974acbf140d7a43a4cb3f8ed8754ae, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ToLevelOne
+  m_EditorClassIdentifier: Assembly-CSharp::LevelToLoad
   level: EndCredits
 --- !u!65 &250248375
 BoxCollider:

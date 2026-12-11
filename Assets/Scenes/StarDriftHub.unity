@@ -153,7 +153,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8974acbf140d7a43a4cb3f8ed8754ae, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ToLevelOne
+  m_EditorClassIdentifier: Assembly-CSharp::LevelToLoad
   level: FinalLevel
 --- !u!65 &28124279
 BoxCollider:
@@ -534,7 +534,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8974acbf140d7a43a4cb3f8ed8754ae, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ToLevelOne
+  m_EditorClassIdentifier: Assembly-CSharp::LevelToLoad
   level: Level2Menu
 --- !u!65 &92214499
 BoxCollider:
@@ -894,7 +894,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8974acbf140d7a43a4cb3f8ed8754ae, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ToLevelOne
+  m_EditorClassIdentifier: Assembly-CSharp::LevelToLoad
   level: Level6Menu
 --- !u!65 &317720046
 BoxCollider:
@@ -1076,7 +1076,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8974acbf140d7a43a4cb3f8ed8754ae, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ToLevelOne
+  m_EditorClassIdentifier: Assembly-CSharp::LevelToLoad
   level: Level3Menu
 --- !u!65 &397585568
 BoxCollider:
@@ -1979,7 +1979,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8974acbf140d7a43a4cb3f8ed8754ae, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ToLevelOne
+  m_EditorClassIdentifier: Assembly-CSharp::LevelToLoad
   level: Level5Menu
 --- !u!65 &1187912853
 BoxCollider:
@@ -2130,7 +2130,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8974acbf140d7a43a4cb3f8ed8754ae, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ToLevelOne
+  m_EditorClassIdentifier: Assembly-CSharp::LevelToLoad
   level: Level1Menu
 --- !u!65 &1310420682
 BoxCollider:
@@ -2336,7 +2336,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5865286609c713e47ad2983e4a5e774d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StarDriftHubLevelSustem
+  m_EditorClassIdentifier: Assembly-CSharp::StarDriftHubLevelSystem
   playerInventory: {fileID: 1270045072}
   ToLevelOne: {fileID: 1506373222}
   ToLevelTwo: {fileID: 1475165513}
@@ -3085,7 +3085,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8974acbf140d7a43a4cb3f8ed8754ae, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ToLevelOne
+  m_EditorClassIdentifier: Assembly-CSharp::LevelToLoad
   level: Level4Menu
 --- !u!65 &2144645535
 BoxCollider:

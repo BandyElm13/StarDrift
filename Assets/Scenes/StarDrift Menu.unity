@@ -495,24 +495,23 @@ MonoBehaviour:
 
     1. WASD - Move
 
-    2. Right Shift  - Sprint
+    2. Space - Jump
 
-    3. Change
-    Gravity - Hold(Right Mouse) & Tap(E) while facing desired direction
+    3. Left Shift - Sprint
 
-    4. Shoot(Left
-    Mouse)
+    4. Gravity - Hold Right Mouse and tap E while facing the new down
 
-    5. Reload(R)
+    5. Left Mouse - Shoot
 
-    6. Talk with Companion(1 or 2)
+    6. R - Reload
 
-    7. Clear Companion
-    dialog (0)
+    7. Talk with Humphrey (1 or 2)
 
-    8. Return to Main Menu (Escape)
+    8. Clear dialog (0)
 
-    9. Return to HubWorld (H)'
+    9. Escape - Pause
+
+    10. H - Return to Hub'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1044,7 +1043,7 @@ MonoBehaviour:
     m_Bits: 1
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
-  m_RenderPostProcessing: 0
+  m_RenderPostProcessing: 1
   m_Antialiasing: 0
   m_AntialiasingQuality: 2
   m_StopNaN: 0
