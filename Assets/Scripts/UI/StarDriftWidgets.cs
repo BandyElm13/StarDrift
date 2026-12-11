@@ -60,7 +60,7 @@ public static class StarDriftWidgets
 
     public static void EnsureEventSystem()
     {
-        if (Object.FindAnyObjectByType<EventSystem>() != null)
+        if (UnityEngine.Object.FindAnyObjectByType<EventSystem>() != null)
             return;
         var go = new GameObject("EventSystem");
         go.AddComponent<EventSystem>();
@@ -91,7 +91,7 @@ public static class StarDriftWidgets
         tmp.color = color;
         tmp.alignment = align;
         tmp.raycastTarget = false;
-        tmp.enableWordWrapping = true;
+        tmp.textWrappingMode = TextWrappingModes.Normal;
         var layout = go.AddComponent<LayoutElement>();
         layout.preferredHeight = size + 18f;
         layout.minHeight = size + 8f;
@@ -232,7 +232,7 @@ public static class StarDriftWidgets
         {
             SaveGame.Data.postProcessing = v;
             SaveGame.Write();
-            var cams = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None);
+            var cams = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None);
             for (int i = 0; i < cams.Length; i++)
             {
                 var data = cams[i].GetUniversalAdditionalCameraData();

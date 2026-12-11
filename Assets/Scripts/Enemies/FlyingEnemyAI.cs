@@ -2,13 +2,10 @@ using UnityEngine;
 
 public class FlyingEnemyAI : MonoBehaviour
 {
-    enum EnemyState { Idle, Chase, Attack }
-
     [SerializeField] float chaseRange = 10f;
     [SerializeField] float attackRange = 2f;
     [SerializeField] float attackDelay = 1f;
 
-    EnemyState current = EnemyState.Idle;
     Transform player;
     EnemyStats stats;
     CartoonEyes eyes;
@@ -49,7 +46,6 @@ public class FlyingEnemyAI : MonoBehaviour
 
         if (distance > chaseRange && !diving)
         {
-            current = EnemyState.Idle;
             MoveToward(hoverPoint, up, 1f);
             return;
         }
@@ -58,13 +54,11 @@ public class FlyingEnemyAI : MonoBehaviour
         hover = Vector3.ProjectOnPlane(hover - hoverPoint, up) + hoverPoint;
         if (!diving && distance > attackRange)
         {
-            current = EnemyState.Chase;
             MoveToward(hover, up, 1f);
             Face(player.position, up);
             return;
         }
 
-        current = EnemyState.Attack;
         if (!diving && !warning && attackTimer <= 0f)
         {
             warning = true;
