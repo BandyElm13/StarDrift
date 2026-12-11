@@ -2,97 +2,131 @@ using UnityEngine;
 
 public class FlyingEnemyAI : MonoBehaviour
 {
-        private enum EnemyState {Idle, Chase, Attack}
-    private EnemyState current = EnemyState.Idle;
-    private Transform player;
-    private EnemyStats stats;
-    [SerializeField] private float chaseRange = 10f;
-    [SerializeField] private float attackRange = 2f;
-    [SerializeField] private float attackDelay = 1f;
+    enum EnemyState { Idle, Chase, Attack }
 
-    private float attackTimer =  0f;
-    private float starterY;
-    private bool isDiving = false;
+    [SerializeField] float chaseRange = 10f;
+    [SerializeField] float attackRange = 2f;
+    [SerializeField] float attackDelay = 1f;
+
+    EnemyState current = EnemyState.Idle;
+    Transform player;
+    EnemyStats stats;
+    CartoonEyes eyes;
+    Vector3 hoverPoint;
+    float attackTimer;
+    float windup;
+    bool diving;
+    bool warning;
+
     void Start()
     {
-        player = GameObject.FindGameObjectWithTag("Player").transform;
+        var found = GameObject.FindGameObjectWithTag("Player");
+        if (found != null)
+            player = found.transform;
         stats = GetComponent<EnemyStats>();
-        starterY = transform.position.y;
+        hoverPoint = transform.position;
+        eyes = GetComponent<CartoonEyes>();
+        if (eyes == null)
+            eyes = gameObject.AddComponent<CartoonEyes>();
     }
 
     void Update()
     {
-        float playerDistance = Vector3.Distance(transform.position, player.position);
-        attackTimer -= Time.deltaTime;
-
-        switch(current)
+        if (player == null)
         {
-            case EnemyState.Idle:
-
-                transform.position = new Vector3(transform.position.x, starterY, transform.position.z);
-
-                if (playerDistance <= chaseRange)
-                {
-                    current = EnemyState.Chase;
-                }
-                break;
-            case EnemyState.Chase:
-                if(playerDistance > chaseRange)
-                {
-                current = EnemyState.Idle;
-                isDiving = false;
-                } else if(playerDistance <= attackRange)
-                {
-                    current = EnemyState.Attack;
-                } else
-                {
-                    Vector3 targetPosition = new Vector3(player.position.x, starterY, player.position.z);
-                    Vector3 direction = (targetPosition - transform.position).normalized;
-                    transform.position += direction * stats.speed * Time.deltaTime;
-                    transform.LookAt(new Vector3(player.position.x, transform.position.y, player.position.z));
-                }
-                break;
-            case EnemyState.Attack:
-                    if (playerDistance > attackRange)
-                {
-                    current = EnemyState.Chase;
-                }
-                else if (attackTimer <= 0f)
-                {
-                    isDiving = true;
-                    attackTimer = attackDelay;
-                }
-                if(isDiving)
-                {
-                    Vector3 diveDirection = (player.position - transform.position).normalized;
-                    transform.position += diveDirection * stats.speed * 2f * Time.deltaTime;
-                    transform.LookAt(player.position);
-                    if(Vector3.Distance(transform.position, player.position) < 1)
-                    {
-                        DealDamage();
-                        isDiving = false;
-                        transform.position = new Vector3(transform.position.x, starterY, transform.position.z);
-                        current = EnemyState.Chase;
-                    }
-                    {
-                        
-                    }
-                }
-                break;
-
+            var found = GameObject.FindGameObjectWithTag("Player");
+            if (found != null)
+                player = found.transform;
+            return;
         }
-        
+        if (stats != null && stats.IsDying)
+            return;
+
+        Vector3 up = GravityUp();
+        float distance = Vector3.Distance(transform.position, player.position);
+        attackTimer -= Time.deltaTime;
+        eyes.Angry = distance <= chaseRange;
+
+        if (distance > chaseRange && !diving)
+        {
+            current = EnemyState.Idle;
+            MoveToward(hoverPoint, up, 1f);
+            return;
+        }
+
+        Vector3 hover = player.position - up * 4.5f;
+        hover = Vector3.ProjectOnPlane(hover - hoverPoint, up) + hoverPoint;
+        if (!diving && distance > attackRange)
+        {
+            current = EnemyState.Chase;
+            MoveToward(hover, up, 1f);
+            Face(player.position, up);
+            return;
+        }
+
+        current = EnemyState.Attack;
+        if (!diving && !warning && attackTimer <= 0f)
+        {
+            warning = true;
+            windup = 0.45f;
+            StarDriftVFX.GravityRing(player.position, up);
+        }
+        if (warning)
+        {
+            windup -= Time.deltaTime;
+            Face(player.position, up);
+            if (windup <= 0f)
+            {
+                warning = false;
+                diving = true;
+            }
+            return;
+        }
+        if (!diving)
+            return;
+
+        Vector3 dive = (player.position - transform.position).normalized;
+        float speed = (stats != null ? stats.speed : 3f) * 2.4f;
+        transform.position += dive * speed * Time.deltaTime;
+        Face(player.position, up);
+        if (Vector3.Distance(transform.position, player.position) < 1.1f)
+        {
+            var playerStats = player.GetComponent<PlayerStats>();
+            if (playerStats != null && stats != null)
+                playerStats.takeDamage(stats.enemyDamage, transform.position, "Flying Enemy");
+            diving = false;
+            attackTimer = attackDelay;
+            transform.position = player.position - up * 4.5f;
+        }
     }
 
-    private void DealDamage()
+    Vector3 GravityUp()
     {
-        PlayerStats playerStats = player.GetComponent<PlayerStats>();
-        if (playerStats != null)
-            playerStats.takeDamage(stats.enemyDamage);
+        if (player == null)
+            return Vector3.up;
+        var gravity = player.GetComponent<GravityChange>();
+        return gravity != null ? -gravity.GravityDir : Vector3.up;
     }
 
-    // Visualize ranges in the editor
-    private void OnDrawGizmosSelected()
+    void MoveToward(Vector3 target, Vector3 up, float scale)
+    {
+        Vector3 delta = target - transform.position;
+        if (delta.sqrMagnitude < 0.05f)
+            return;
+        float speed = (stats != null ? stats.speed : 3f) * scale;
+        transform.position += delta.normalized * speed * Time.deltaTime;
+        Face(target, up);
+    }
+
+    void Face(Vector3 target, Vector3 up)
+    {
+        Vector3 look = Vector3.ProjectOnPlane(target - transform.position, up);
+        if (look.sqrMagnitude < 0.001f)
+            return;
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look, up), Time.deltaTime * 6f);
+    }
+
+    void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
         Gizmos.DrawWireSphere(transform.position, chaseRange);

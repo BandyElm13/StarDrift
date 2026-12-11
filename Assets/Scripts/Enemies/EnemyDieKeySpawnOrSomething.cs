@@ -11,7 +11,10 @@ public class EnemyDieKeySpawnOrSomething : MonoBehaviour
     }
     public void spawnKey()
     {
+        if (key == null)
+            return;
         key.transform.SetParent(null);
         key.SetActive(true);
+        AudioBus.Play("key", key.transform.position, 0.8f, 0.6f);
     }
 }
