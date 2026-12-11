@@ -32,7 +32,7 @@ public class VisualBootstrap : MonoBehaviour
     static void ApplySkybox()
     {
         Shader shader = Shader.Find("StarDrift/GravityShiftSkybox");
-        if (shader == null)
+        if (shader == null || !shader.isSupported)
             return;
         if (skybox == null || skybox.shader != shader)
             skybox = new Material(shader);

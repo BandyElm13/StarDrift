@@ -99,16 +99,17 @@ Shader "StarDrift/GravitySurface"
                            + StarDriftGrid(i.positionWS.xy * _GridScale) * w.z;
                 float noise = StarDriftNoise(i.positionWS.xz * _GridScale * 3.0);
 
-                float4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv) * _BaseColor;
-                albedo.rgb *= lerp(1.0 - _GridStrength, 1.0 + _GridStrength, grid);
-                albedo.rgb *= lerp(1.0 - _NoiseStrength, 1.0 + _NoiseStrength, noise);
+                float4 tex = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
+                float3 albedoRgb = StarDriftMapOrColor(tex, _BaseColor.rgb);
+                albedoRgb *= lerp(1.0 - _GridStrength, 1.0 + _GridStrength, grid);
+                albedoRgb *= lerp(1.0 - _NoiseStrength, 1.0 + _NoiseStrength, noise);
 
                 float4 shadowCoord = TransformWorldToShadowCoord(i.positionWS);
                 Light light = GetMainLight(shadowCoord);
                 float ndotl = saturate(dot(n, light.direction));
                 float3 shade = light.color * ndotl * light.shadowAttenuation;
                 float3 ambient = SampleSH(n);
-                float3 lit = albedo.rgb * (shade + ambient);
+                float3 lit = albedoRgb * (shade + ambient);
 
                 float fres = pow(1.0 - saturate(dot(n, v)), _RimPower);
                 float floorN = saturate(dot(n, -g));
