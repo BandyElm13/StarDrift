@@ -6,7 +6,7 @@ public class PlayAudioOnEnter : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if(other.CompareTag("Player"))
+        if (other.CompareTag("Player") && music != null && !music.isPlaying)
         {
             music.Play();
         }

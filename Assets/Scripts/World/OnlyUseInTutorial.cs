@@ -9,6 +9,10 @@ public class OnlyUseInTutorial : MonoBehaviour
 
     void Update()
     {
+        if (GetComponent<GravityChange>() != null)
+            return;
+        if (characterController == null)
+            return;
         if (!characterController.isGrounded)
         {
             playerVelocity.y += gravityValue * Time.deltaTime;

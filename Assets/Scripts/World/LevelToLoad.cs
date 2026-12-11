@@ -1,15 +1,30 @@
-using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public class ToLevelOne : MonoBehaviour
+public class LevelToLoad : MonoBehaviour
 {
-    [SerializeField] private string level;
-    private void OnTriggerEnter(Collider other)
+    [SerializeField] string level;
+
+    bool busy;
+
+    void OnTriggerEnter(Collider other)
     {
-        if(other.CompareTag("Player"))
+        if (busy || other == null || !other.CompareTag("Player"))
+            return;
+        busy = true;
+        StartCoroutine(Leave());
+    }
+
+    IEnumerator Leave()
+    {
+        string from = SceneManager.GetActiveScene().name;
+        if (GameSession.IsLevel(from))
         {
-            SceneManager.LoadScene(level);
+            SaveGame.MarkComplete(from);
+            SaveGame.SetBest(from, GameSession.Elapsed);
+            yield return Results.Show(from);
         }
+        SceneFade.Load(level);
     }
 }

@@ -272,7 +272,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 31696da9a3238a740b5de64317380a6f, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::TheDarkLord
+  m_EditorClassIdentifier: Assembly-CSharp::TheDarkLordAI
   ps: {fileID: 0}
   es: {fileID: 0}
   hitBox: {fileID: 0}
