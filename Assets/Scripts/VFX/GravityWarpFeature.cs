@@ -87,7 +87,7 @@ public class GravityWarpFeature : ScriptableRendererFeature
             TextureDesc desc = renderGraph.GetTextureDesc(source);
             desc.name = "_StarDriftWarp";
             desc.depthBufferBits = 0;
-            desc.msaaSamples = 1;
+            desc.msaaSamples = MSAASamples.None;
             desc.clearBuffer = false;
             TextureHandle destination = renderGraph.CreateTexture(desc);
 
