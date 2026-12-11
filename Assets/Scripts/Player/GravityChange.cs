@@ -46,6 +46,15 @@ public class GravityChange : MonoBehaviour
     void Awake()
     {
         controller = GetComponent<CharacterController>();
+        // The tutorial turns the Rigidbody's gravity on. A moving Rigidbody and a
+        // CharacterController on the same object cancel each other, so the player
+        // never falls. The controller applies gravity itself.
+        Rigidbody body = GetComponent<Rigidbody>();
+        if (body != null)
+        {
+            body.isKinematic = true;
+            body.useGravity = false;
+        }
         playerCamera = GetComponentInChildren<Camera>();
         if (playerCamera == null)
             playerCamera = Camera.main;
@@ -238,7 +247,7 @@ public class GravityChange : MonoBehaviour
             cutJump = true;
         }
 
-        if (IsGrounded && gravityVelocity > 0f)
+        if (IsGrounded && gravityVelocity >= 0f)
             gravityVelocity = 2f;
 
         if (!IsGrounded)
@@ -257,9 +266,16 @@ public class GravityChange : MonoBehaviour
     {
         if (controller == null)
             return false;
-        float radius = controller.radius * 0.85f;
-        float distance = controller.height * 0.5f - controller.radius + controller.skinWidth + 0.18f;
-        Vector3 origin = transform.position;
-        return Physics.SphereCast(origin, radius, gravityDir, out _, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        Vector3 origin = transform.TransformPoint(controller.center);
+        float distance = controller.height * 0.5f + controller.skinWidth + 0.12f;
+        RaycastHit[] hits = Physics.RaycastAll(origin, gravityDir, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < hits.Length; i++)
+        {
+            Transform hit = hits[i].collider.transform;
+            if (hit == transform || hit.IsChildOf(transform))
+                continue;
+            return true;
+        }
+        return false;
     }
 }
